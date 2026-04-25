@@ -39,6 +39,10 @@ class Delivery extends Model
         'last_location_at' => 'datetime',
     ];
 
+    /* ========================
+        RELATIONSHIPS
+    ======================== */
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
@@ -69,6 +73,32 @@ class Delivery extends Model
         return $this->hasMany(DeliveryDecline::class);
     }
 
+    /* ========================
+        LOCATION HELPERS (NEW)
+    ======================== */
+
+    public function getHasLocationAttribute(): bool
+    {
+        return !is_null($this->last_lat) && !is_null($this->last_lng);
+    }
+
+    public function getLocationArrayAttribute(): ?array
+    {
+        if (!$this->has_location) {
+            return null;
+        }
+
+        return [
+            'lat' => (float) $this->last_lat,
+            'lng' => (float) $this->last_lng,
+            'at' => optional($this->last_location_at)?->toIso8601String(),
+        ];
+    }
+
+    /* ========================
+        STATUS LOGIC
+    ======================== */
+
     public function canTransitionTo(DeliveryStatus $nextStatus): bool
     {
         $current = $this->status ?? DeliveryStatus::Preparing;
@@ -89,17 +119,23 @@ class Delivery extends Model
     {
         if (! $this->canTransitionTo($nextStatus)) {
             $current = $this->status ?? DeliveryStatus::Preparing;
-            throw new \DomainException("Invalid delivery status transition: {$current->value} -> {$nextStatus->value}");
+            throw new \DomainException(
+                "Invalid delivery status transition: {$current->value} -> {$nextStatus->value}"
+            );
         }
+
+        $now = now();
 
         $this->status = $nextStatus;
 
-        $now = Carbon::now();
         match ($nextStatus) {
             DeliveryStatus::Preparing => $this->preparing_at ??= $now,
             DeliveryStatus::PickedUp => $this->picked_up_at ??= $now,
             DeliveryStatus::OutForDelivery => $this->out_for_delivery_at ??= $now,
             DeliveryStatus::Delivered => $this->delivered_at ??= $now,
         };
+
+        // 🔥 CRITICAL FIX: save changes
+        $this->save();
     }
 }

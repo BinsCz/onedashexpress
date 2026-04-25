@@ -92,7 +92,7 @@
 
                         <!-- LINKS -->
                         <div class="py-2 text-sm">
-                            <a href="{{ route('market.profile.edit') }}" class="block px-4 py-2 font-semibold hover:bg-gray-50 hover:text-market-orange dark:hover:bg-gray-800">
+                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 font-semibold hover:bg-gray-50 hover:text-market-orange dark:hover:bg-gray-800">
                                 Profile
                             </a>
                             <a href="{{ route('seller.dashboard') }}" class="block px-4 py-2 font-semibold hover:bg-gray-50 hover:text-market-orange dark:hover:bg-gray-800">

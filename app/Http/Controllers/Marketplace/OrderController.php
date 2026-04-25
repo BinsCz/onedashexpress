@@ -62,7 +62,7 @@ class OrderController extends Controller
 
         $location = null;
         if (
-            $status === 'out_for_delivery'
+            in_array($status, ['picked_up', 'out_for_delivery'])
             && $delivery->last_lat !== null
             && $delivery->last_lng !== null
             && $delivery->last_location_at !== null

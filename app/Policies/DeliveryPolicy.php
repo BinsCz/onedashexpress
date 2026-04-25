@@ -23,6 +23,11 @@ class DeliveryPolicy
             return (int) $delivery->rider_id === (int) $user->id;
         }
 
+        // Customer can view their own order's delivery
+        if ($user->isCustomer()) {
+            return (int) $delivery->order?->user_id === (int) $user->id;
+        }
+
         return false;
     }
 

@@ -52,7 +52,28 @@ class DeliveryController extends Controller
             'proofs.uploader',
         ]);
 
-        return view('rider.deliveries.show', compact('delivery'));
+        $next = match ($delivery->status) {
+            DeliveryStatus::Preparing => DeliveryStatus::PickedUp->value,
+            DeliveryStatus::PickedUp => DeliveryStatus::OutForDelivery->value,
+            DeliveryStatus::OutForDelivery => DeliveryStatus::Delivered->value,
+            DeliveryStatus::Delivered => null,
+        };
+
+        $nextLabel = match ($delivery->status) {
+            DeliveryStatus::Preparing => 'Mark as Picked Up',
+            DeliveryStatus::PickedUp => 'Mark as Out for Delivery',
+            DeliveryStatus::OutForDelivery => 'Mark as Delivered',
+            DeliveryStatus::Delivered => null,
+        };
+
+        $nextBtnClass = match ($delivery->status) {
+            DeliveryStatus::Preparing => 'bg-blue-600',
+            DeliveryStatus::PickedUp => 'bg-amber-600',
+            DeliveryStatus::OutForDelivery => 'bg-emerald-600',
+            DeliveryStatus::Delivered => null,
+        };
+
+        return view('rider.deliveries.show', compact('delivery', 'next', 'nextLabel', 'nextBtnClass'));
     }
 
     public function update(UpdateDeliveryStatusRequest $request, Delivery $delivery): RedirectResponse

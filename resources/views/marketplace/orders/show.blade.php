@@ -109,7 +109,7 @@
                                     </div>
                                 @endif
                             @endif
-                            @if ((string) $delivery->status->value === 'out_for_delivery' && $delivery->last_lat && $delivery->last_lng)
+                            @if (in_array((string) $delivery->status->value, ['picked_up', 'out_for_delivery']) && $delivery->last_lat && $delivery->last_lng)
                                 <div class="mt-3 h-px bg-gray-100 dark:bg-gray-800"></div>
                                 <div class="mt-3 flex items-center justify-between gap-2" id="deliveryLocationRow">
                                     <span class="text-gray-600 dark:text-gray-400">Live location</span>
@@ -126,6 +126,28 @@
                                 </div>
                             @endif
                         </div>
+
+                        {{-- Chat with rider/seller --}}
+                        @if ($order->delivery)
+                            <div class="mt-3 rounded-2xl bg-white p-4 text-sm shadow-sm dark:border dark:border-gray-800 dark:bg-gray-950">
+                                @php
+                                    $delivery = $order->delivery;
+                                    $rider = $delivery->rider;
+                                @endphp
+                                @include('partials.delivery-chat', [
+                                    'delivery' => $delivery,
+                                    'title' => 'Chat',
+                                    'subtitle' => $rider ? ('Rider: ' . $rider->name) : ($order->shop->name ?? 'Store'),
+                                    'counterpartPhone' => $rider?->phone,
+                                    'postUrl' => route('orders.delivery-messages.store', [$order, $delivery]),
+                                    'quickMessages' => [
+                                        "I'm available for delivery.",
+                                        "Please leave it at the door.",
+                                        "I'll be there shortly.",
+                                    ],
+                                ])
+                            </div>
+                        @endif
 
                         <div class="mt-3 rounded-2xl bg-white p-4 text-sm shadow-sm dark:border dark:border-gray-800 dark:bg-gray-950">
                             <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Timeline</div>
@@ -337,7 +359,23 @@
                 });
             };
 
-            const renderProofs = (status, proofs) => {/* unchanged */};
+            const renderProofs = (status, proofs) => {
+                const card = el('deliveryProofsCard');
+                const wrap = el('deliveryProofs');
+                if (!wrap || !card) return;
+
+                if (status !== 'delivered' || !Array.isArray(proofs) || proofs.length === 0) {
+                    hide('deliveryProofsCard');
+                    return;
+                }
+
+                show('deliveryProofsCard');
+                wrap.innerHTML = proofs.map((p) => `
+                    <a href="${p.url}" target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl bg-gray-50 dark:bg-gray-900">
+                        <img src="${p.url}" alt="Proof photo" class="h-24 w-full object-cover" loading="lazy" />
+                    </a>
+                `).join('');
+            };
             // ... (keep all existing applyDelivery, poll logic)
 
             const applyDelivery = (delivery) => {

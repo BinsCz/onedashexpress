@@ -41,7 +41,7 @@
     @include('layouts.rider.sidebar-links')
 
     <div class="mt-auto space-y-2 p-4">
-        <a href="{{ route('market.profile.edit') }}" class="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 hover:bg-white hover:shadow-sm dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-900">
+        <a href="{{ route('profile.edit') }}" class="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 hover:bg-white hover:shadow-sm dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-900">
             <span>Profile</span>
             <svg class="h-4 w-4 text-market-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />
