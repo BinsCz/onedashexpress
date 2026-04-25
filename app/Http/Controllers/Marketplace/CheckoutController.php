@@ -31,7 +31,18 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
-        return view('marketplace.checkout.create', compact('items'));
+        $riders = \App\Models\User::query()
+            ->where('role', \App\Enums\UserRole::Rider->value)
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($rider) => [
+                'id' => $rider->id,
+                'name' => $rider->name,
+                'phone' => $rider->phone,
+                'stats' => $rider->deliveryStats(),
+            ]);
+
+        return view('marketplace.checkout.create', compact('items', 'riders'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,14 +57,25 @@ class CheckoutController extends Controller
             'address.lng' => ['required', 'numeric', 'between:-180,180'],
             'voucher_code' => ['nullable', 'string', 'max:50'],
             'payment_method' => ['nullable', 'string', 'max:50'],
+            'rider_id' => ['required', 'integer', 'exists:users,id'],
         ], [
             'address.lat.required' => 'Please click “Use my location” and allow location access.',
             'address.lng.required' => 'Please click “Use my location” and allow location access.',
+            'rider_id.required' => 'Please choose a rider for delivery.',
         ]);
+
+        $rider = \App\Models\User::query()
+            ->where('id', $validated['rider_id'])
+            ->where('role', \App\Enums\UserRole::Rider->value)
+            ->first();
+
+        if (! $rider) {
+            return redirect()->route('checkout.create')->with('error', 'The selected rider is not available.');
+        }
 
         $user = $request->user();
 
-        return DB::transaction(function () use ($user, $validated) {
+        return DB::transaction(function () use ($user, $validated, $rider) {
             $items = $user->cartItems()
                 ->with(['product.shop', 'product.activeFlashSale'])
                 ->lockForUpdate()
@@ -191,6 +213,7 @@ class CheckoutController extends Controller
 
             Delivery::query()->create([
                 'order_id' => $order->id,
+                'rider_id' => $rider->id,
                 'status' => 'preparing',
                 'preparing_at' => now(),
                 'tracking_number' => 'TRK-'.Str::upper(Str::random(10)),
@@ -200,7 +223,7 @@ class CheckoutController extends Controller
 
             OrderPlaced::dispatch($order);
 
-            return redirect()->route('orders.show', $order)->with('success', 'Order placed successfully.');
+            return redirect()->route('orders.index')->with('success', 'Order #' . $order->order_number . ' placed successfully!');
         });
     }
 }

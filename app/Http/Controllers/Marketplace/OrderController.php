@@ -58,6 +58,7 @@ class OrderController extends Controller
 
         $status = (string) $delivery->status->value;
         $rider = $delivery->rider;
+        $riderStats = $rider?->deliveryStats();
 
         $location = null;
         if (
@@ -97,6 +98,8 @@ class OrderController extends Controller
 
         return response()->json([
             'ok' => true,
+            'order_id' => $order->id,
+            'delivery_id' => $delivery->id,
             'order_status' => (string) $order->status->value,
             'delivery' => [
                 'status' => $status,
@@ -106,6 +109,7 @@ class OrderController extends Controller
                 'rider' => $rider ? [
                     'name' => $rider->name,
                     'phone' => $rider->phone,
+                    'stats' => $riderStats,
                 ] : null,
                 'timeline' => [
                     'preparing_at' => $delivery->preparing_at?->toIso8601String(),

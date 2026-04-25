@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Broadcast;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Shop;
+use App\Models\Delivery;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,3 +28,7 @@ Broadcast::channel('rider.offers', function (User $user) {
     return $user->isRider();
 });
 
+Broadcast::channel('delivery.{deliveryId}', function (User $user, int $deliveryId) {
+    $delivery = Delivery::findOrFail($deliveryId);
+    return $user->id === $delivery->order->user_id || $user->isAdmin();
+});

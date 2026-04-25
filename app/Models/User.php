@@ -116,4 +116,37 @@ class User extends Authenticatable
     {
         return $this->hasOne(SellerApplication::class);
     }
+
+    /**
+     * Rider's assigned deliveries.
+     */
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(Delivery::class, 'rider_id');
+    }
+
+    /**
+     * Get delivery stats for a rider.
+     *
+     * @return array{total: int, delivered: int, percentage: float}|null
+     */
+    public function deliveryStats(): ?array
+    {
+        if (! $this->isRider()) {
+            return null;
+        }
+
+        $total = $this->deliveries()->count();
+        $delivered = $this->deliveries()
+            ->where('status', \App\Enums\DeliveryStatus::Delivered->value)
+            ->count();
+
+        $percentage = $total > 0 ? round(($delivered / $total) * 100, 1) : 0.0;
+
+        return [
+            'total' => $total,
+            'delivered' => $delivered,
+            'percentage' => $percentage,
+        ];
+    }
 }
