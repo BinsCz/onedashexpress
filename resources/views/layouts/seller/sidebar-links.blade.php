@@ -1,6 +1,12 @@
-<nav class="px-3 pb-4">
+<nav class="px-3 py-3 space-y-4">
+
+    <!-- Main Navigation -->
     <div class="space-y-1">
-        <x-seller.nav-link :href="route('seller.dashboard')" :active="request()->routeIs('seller.dashboard')">
+
+        <x-seller.nav-link 
+            :href="route('seller.dashboard')" 
+            :active="request()->routeIs('seller.dashboard')"
+        >
             <x-slot name="icon">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 12 12 3l9 9" />
@@ -10,7 +16,10 @@
             Overview
         </x-seller.nav-link>
 
-        <x-seller.nav-link :href="route('seller.orders.index')" :active="request()->routeIs('seller.orders.*')">
+        <x-seller.nav-link 
+            :href="route('seller.orders.index')" 
+            :active="request()->routeIs('seller.orders.*')"
+        >
             <x-slot name="icon">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h10M7 16h10" />
@@ -20,7 +29,10 @@
             Orders
         </x-seller.nav-link>
 
-        <x-seller.nav-link :href="route('seller.products.index')" :active="request()->routeIs('seller.products.*')">
+        <x-seller.nav-link 
+            :href="route('seller.products.index')" 
+            :active="request()->routeIs('seller.products.*')"
+        >
             <x-slot name="icon">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 7H4l2-3h12l2 3Z" />
@@ -31,7 +43,10 @@
             Products
         </x-seller.nav-link>
 
-        <x-seller.nav-link :href="route('seller.shop.edit')" :active="request()->routeIs('seller.shop.*')">
+        <x-seller.nav-link 
+            :href="route('seller.shop.edit')" 
+            :active="request()->routeIs('seller.shop.*')"
+        >
             <x-slot name="icon">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v6c0 5 3.5 9 8 9s8-4 8-9V7l-8-4Z" />
@@ -41,6 +56,7 @@
             </x-slot>
             Shop settings
         </x-seller.nav-link>
-    </div>
-</nav>
 
+    </div>
+
+</nav>
