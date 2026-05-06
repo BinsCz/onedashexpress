@@ -24,6 +24,9 @@ class Order extends Model
         'shipping_fee',
         'total',
         'payment_method',
+        'payment_status',
+        'payment_proof_path',
+        'payment_confirmed_at',
         'notes',
         'shipping_address',
         'placed_at',
@@ -37,6 +40,7 @@ class Order extends Model
         'total' => 'decimal:2',
         'shipping_address' => 'array',
         'placed_at' => 'datetime',
+        'payment_confirmed_at' => 'datetime',
     ];
 
     public function customer(): BelongsTo
@@ -62,6 +66,11 @@ class Order extends Model
     public function delivery(): HasOne
     {
         return $this->hasOne(Delivery::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'shop_id', 'shop_id');
     }
 }
 

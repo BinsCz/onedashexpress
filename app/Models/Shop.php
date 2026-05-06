@@ -20,6 +20,8 @@ class Shop extends Model
         'banner_path',
         'description',
         'phone',
+        'gcash_number',
+        'gcash_qr_path',
         'address',
         'city',
         'is_active',

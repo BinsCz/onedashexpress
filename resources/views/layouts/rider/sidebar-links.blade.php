@@ -32,17 +32,16 @@
         </x-rider.nav-link>
 
         <x-rider.nav-link 
-            :href="route('rider.map')" 
-            :active="request()->routeIs('rider.map')"
+            :href="route('rider.profile.edit')" 
+            :active="request()->routeIs('rider.profile.*')"
         >
             <x-slot name="icon">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20.5 3.5 18V4.5L9 7l6-2.5 5.5 2.5V20.5L15 18l-6 2.5Z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7v13.5" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 4.5V18" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 20c0-4 3.5-7 8-7s8 3 8 7" />
                 </svg>
             </x-slot>
-            Live Map
+            Profile
         </x-rider.nav-link>
 
     </div>

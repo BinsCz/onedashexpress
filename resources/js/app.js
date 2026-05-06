@@ -1,11 +1,12 @@
 import './bootstrap';
+import './persistent-location-sharing';
 
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
 document.addEventListener('alpine:init', () => {
-    const store = Alpine.store('theme', {
+    Alpine.store('theme', {
         init() {
             const saved = localStorage.getItem('theme');
             if (saved === 'dark' || saved === 'light') {
@@ -28,8 +29,13 @@ document.addEventListener('alpine:init', () => {
             this.apply(isDark ? 'light' : 'dark');
         },
     });
-
-    store.init();
 });
 
 Alpine.start();
+
+// Initialize theme store after Alpine starts
+queueMicrotask(() => {
+    if (window.Alpine?.store) {
+        window.Alpine.store('theme')?.init?.();
+    }
+});

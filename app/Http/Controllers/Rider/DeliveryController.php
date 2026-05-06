@@ -52,6 +52,14 @@ class DeliveryController extends Controller
             'proofs.uploader',
         ]);
 
+        // Mark delivery messages as read for rider
+        if ($request->user()->isRider()) {
+            $delivery->messages()
+                ->where('sender_id', '!=', $request->user()->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+        }
+
         $next = match ($delivery->status) {
             DeliveryStatus::Preparing => DeliveryStatus::PickedUp->value,
             DeliveryStatus::PickedUp => DeliveryStatus::OutForDelivery->value,

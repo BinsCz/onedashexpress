@@ -7,7 +7,7 @@
     $discountPercent = ($compareAt > 0 && $compareAt > $price) ? (int) round((($compareAt - $price) / $compareAt) * 100) : null;
 @endphp
 
-<a href="{{ route('products.show', $product) }}" class="group block overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+<a href="{{ route('products.show', $product) }}" class="group block overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-orange-200 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-orange-900/30">
     <div class="relative aspect-square bg-gray-100 dark:bg-gray-800">
         @if ($product->thumbnail_path)
             <img src="{{ asset('storage/'.$product->thumbnail_path) }}" alt="{{ $product->name }}" class="h-full w-full object-cover" loading="lazy" />
@@ -27,7 +27,7 @@
     </div>
 
     <div class="p-3">
-        <div class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-gray-900 group-hover:text-market-orange dark:text-gray-100">
+        <div class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-gray-900 group-hover:text-market-red dark:text-gray-100 dark:group-hover:text-red-400 transition-colors duration-200">
             {{ $product->name }}
         </div>
 
@@ -41,7 +41,7 @@
                 @endif
             </div>
 
-            <div class="rounded-xl bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-200">
+            <div class="rounded-xl bg-orange-50 px-2 py-1 text-xs font-semibold text-market-red border border-orange-100 dark:bg-gray-800 dark:text-red-400 dark:border-orange-900/30">
                 {{ $product->shop->name ?? 'Shop' }}
             </div>
         </div>
@@ -51,7 +51,7 @@
             <form action="{{ route('cart.store') }}" method="POST">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}" />
-                <button type="submit" class="rounded-xl bg-market-orange px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-market-orange/90">
+                <button type="submit" class="rounded-xl bg-market-orange px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-market-red hover:shadow-md hover:scale-105 transition-all duration-200">
                     Add
                 </button>
             </form>

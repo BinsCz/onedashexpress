@@ -44,6 +44,51 @@
                     <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $order->customer->email ?? '' }}</div>
                 </x-ui.card>
 
+                @if($order->payment_method === 'gcash')
+                <x-ui.card>
+                    <div class="text-sm font-semibold mb-3">GCash Payment</div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Status</span>
+                            @if($order->payment_status === 'completed')
+                                <x-ui.badge variant="success">✓ Confirmed</x-ui.badge>
+                            @elseif($order->payment_status === 'pending_verification')
+                                <x-ui.badge variant="warning">⏳ Verify</x-ui.badge>
+                            @else
+                                <x-ui.badge variant="danger">⚠ Pending</x-ui.badge>
+                            @endif
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Amount</span>
+                            <span class="font-bold">₱{{ number_format($order->total, 2) }}</span>
+                        </div>
+                    </div>
+                    
+                    @if($order->payment_proof_path)
+                        <div class="mt-4">
+                            <div class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">Payment Proof</div>
+                            <a href="{{ asset('storage/' . $order->payment_proof_path) }}" target="_blank" class="block">
+                                <img src="{{ asset('storage/' . $order->payment_proof_path) }}" 
+                                     alt="Payment Proof" 
+                                     class="w-full rounded-xl border border-gray-200 dark:border-gray-700">
+                            </a>
+                        </div>
+                    @endif
+
+                    @if($order->payment_status === 'pending_verification')
+                        <form class="mt-4" method="POST" action="{{ route('seller.orders.update', $order) }}">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="status" value="{{ $order->status->value }}">
+                            <input type="hidden" name="payment_status" value="completed">
+                            <button class="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-700">
+                                Confirm Payment Received
+                            </button>
+                        </form>
+                    @endif
+                </x-ui.card>
+                @endif
+
                 <x-ui.card>
                     <div class="flex items-start justify-between gap-3">
                         <div>

@@ -35,4 +35,11 @@
         </div>
         <div class="mt-6">{{ $products->links() }}</div>
     </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @auth
+            <x-reviews.form :shop-id="$shop->id" />
+        @endauth
+        <x-reviews.list :reviews="$shop->reviews()->where('is_approved', true)->with('user')->latest()->get()" />
+    </div>
 </x-market-layout>

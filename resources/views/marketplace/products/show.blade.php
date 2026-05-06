@@ -77,4 +77,11 @@
             </div>
         </aside>
     </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        @auth
+            <x-reviews.form :shop-id="$product->shop_id" :product-id="$product->id" />
+        @endauth
+        <x-reviews.list :reviews="$product->reviews()->where('is_approved', true)->with('user')->latest()->get()" />
+    </div>
 </x-market-layout>

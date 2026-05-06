@@ -59,9 +59,18 @@ class OrderController extends Controller
 
         $validated = $request->validate([
             'status' => ['required', 'string'],
+            'payment_status' => ['nullable', 'string', 'in:pending,pending_verification,completed'],
         ]);
 
         $order->status = OrderStatus::from($validated['status']);
+        
+        if (isset($validated['payment_status'])) {
+            $order->payment_status = $validated['payment_status'];
+            if ($validated['payment_status'] === 'completed') {
+                $order->payment_confirmed_at = now();
+            }
+        }
+        
         $order->save();
 
         return back()->with('success', 'Order updated.');

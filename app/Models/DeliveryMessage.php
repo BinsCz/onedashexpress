@@ -14,6 +14,11 @@ class DeliveryMessage extends Model
         'delivery_id',
         'sender_id',
         'body',
+        'read_at',
+    ];
+
+    protected $casts = [
+        'read_at' => 'datetime',
     ];
 
     public function delivery(): BelongsTo

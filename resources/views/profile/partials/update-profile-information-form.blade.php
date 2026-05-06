@@ -13,7 +13,10 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ 
+        auth()->user()->isSeller() ? route('seller.profile.update') : 
+        (auth()->user()->isRider() ? route('rider.profile.update') : route('profile.update')) 
+    }}" class="mt-6 space-y-6">
         @csrf
         @method('patch')
 

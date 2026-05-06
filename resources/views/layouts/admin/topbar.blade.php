@@ -1,5 +1,3 @@
-<!-- ✅ REQUIRED (add once in your layout <head>) -->
-<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 <style>
     [x-cloak] { display: none !important; }
 </style>
@@ -48,7 +46,7 @@
                     <!-- BUTTON -->
                     <button type="button"
                         @click="open = !open"
-                        class="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800">
+                        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-3 py-2 text-sm font-semibold text-white hover:from-orange-600 hover:to-red-600 hover:shadow-lg hover:scale-105 transition-all duration-200">
 
                         @if (auth()->user()->avatar_path)
                             <img src="{{ asset('storage/'.auth()->user()->avatar_path) }}"
@@ -97,10 +95,10 @@
 
                         <!-- LINKS -->
                         <div class="py-2 text-sm">
-                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 font-semibold hover:bg-gray-50 hover:text-market-orange dark:hover:bg-gray-800">
+                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 font-semibold text-gray-700 hover:bg-orange-50 hover:text-market-red dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-red-400 transition-colors">
                                 Profile
                             </a>
-                            <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 font-semibold hover:bg-gray-50 hover:text-market-orange dark:hover:bg-gray-800">
+                            <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 font-semibold text-gray-700 hover:bg-orange-50 hover:text-market-red dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-red-400 transition-colors">
                                 Dashboard
                             </a>
                         </div>
@@ -111,7 +109,7 @@
                         <form method="POST" action="{{ route('logout') }}" class="p-2">
                             @csrf
                             <button type="submit"
-                                class="w-full rounded-xl bg-gray-900 px-4 py-2 text-left text-sm font-bold text-white hover:bg-gray-800">
+                                class="w-full rounded-xl bg-market-red px-4 py-2 text-left text-sm font-bold text-white hover:bg-red-700 hover:shadow-md transition-all">
                                 Log out
                             </button>
                         </form>

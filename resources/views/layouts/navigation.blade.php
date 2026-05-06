@@ -1,5 +1,5 @@
 <nav x-data="{ open: false, userMenu: false }"
-     class="bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-100 dark:border-gray-800">
+     class="sticky top-0 z-40 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-100 dark:border-gray-800">
 
     <!-- Primary Navigation -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -87,8 +87,7 @@
                 <div class="relative">
 
                     <button @click="userMenu = !userMenu"
-                            class="flex items-center gap-2 px-3 py-2 rounded-xl
-                                   bg-gray-900 text-white hover:bg-gray-800 transition">
+                            class="flex items-center gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white hover:from-orange-600 hover:to-red-600 hover:shadow-lg hover:scale-105 transition-all duration-200">
 
                         @if (auth()->user()->avatar_path)
                             <img src="{{ asset('storage/'.auth()->user()->avatar_path) }}"
@@ -116,29 +115,47 @@
                          x-transition
                          @click.outside="userMenu = false"
                          class="absolute right-0 mt-2 w-52 bg-white dark:bg-gray-900
-                                border border-gray-100 dark:border-gray-800
-                                rounded-2xl shadow-lg overflow-hidden z-50">
+                                border-2 border-orange-200 dark:border-gray-800
+                                rounded-2xl shadow-xl overflow-hidden z-50">
 
-                        <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-800">
-                            <div class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        <div class="px-4 py-3 border-b-2 border-orange-100 dark:border-gray-800">
+                            <div class="text-sm font-bold text-market-red dark:text-red-400">
                                 {{ Auth::user()->name }}
                             </div>
-                            <div class="text-xs text-gray-500 dark:text-gray-400">
+                            <div class="text-xs text-gray-600 dark:text-gray-400 font-medium">
                                 {{ Auth::user()->email }}
                             </div>
                         </div>
 
                         <a href="{{ route('profile.edit') }}"
-                           class="block px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-gray-800">
-                            Profile
+                           class="block px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-market-red dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-red-400 transition-colors">
+                            👤 Profile
                         </a>
 
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="w-full text-left px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-gray-800">
-                                Log out
-                            </button>
-                        </form>
+                        <a href="{{ route('orders.index') }}"
+                           class="block px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-market-red dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-red-400 transition-colors">
+                            📦 My Orders
+                        </a>
+
+                        <a href="{{ route('wishlist.index') }}"
+                           class="block px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-market-red dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-red-400 transition-colors">
+                            ❤️ Wishlist
+                        </a>
+
+                        <a href="{{ route('dashboard') }}"
+                           class="block px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-orange-50 hover:text-market-red dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-red-400 transition-colors">
+                            🏠 Dashboard
+                        </a>
+
+                        <div class="border-t-2 border-orange-100 dark:border-gray-800 p-2">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                    class="w-full rounded-xl bg-market-red px-4 py-2.5 text-left text-sm font-black text-white hover:bg-red-700 hover:shadow-md transition-all">
+                                    🚪 Log out
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 

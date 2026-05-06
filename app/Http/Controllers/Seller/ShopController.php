@@ -53,9 +53,18 @@ class ShopController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'gcash_number' => ['nullable', 'string', 'max:30'],
+            'gcash_qr' => ['nullable', 'image', 'max:2048'],
             'address' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:120'],
         ]);
+
+        if ($request->hasFile('gcash_qr')) {
+            if ($shop->gcash_qr_path) {
+                \Storage::disk('public')->delete($shop->gcash_qr_path);
+            }
+            $validated['gcash_qr_path'] = $request->file('gcash_qr')->store('gcash-qr', 'public');
+        }
 
         $shop->fill($validated);
         $shop->save();

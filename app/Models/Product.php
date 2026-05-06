@@ -56,6 +56,16 @@ class Product extends Model
             ->where('ends_at', '>=', now());
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
     public function setNameAttribute(string $value): void
     {
         $this->attributes['name'] = $value;

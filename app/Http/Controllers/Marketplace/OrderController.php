@@ -33,6 +33,14 @@ class OrderController extends Controller
             'delivery.proofs.uploader',
         ]);
 
+        // Mark delivery messages as read for customer
+        if ($order->delivery && $request->user()->isCustomer()) {
+            $order->delivery->messages()
+                ->where('sender_id', '!=', $request->user()->id)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+        }
+
         return view('marketplace.orders.show', compact('order'));
     }
 
@@ -63,6 +71,7 @@ class OrderController extends Controller
         $location = null;
         if (
             in_array($status, ['picked_up', 'out_for_delivery'])
+            && $delivery->live_location_sharing
             && $delivery->last_lat !== null
             && $delivery->last_lng !== null
             && $delivery->last_location_at !== null
@@ -106,6 +115,7 @@ class OrderController extends Controller
                 'tracking_number' => $delivery->tracking_number,
                 'estimated_delivery_at' => $delivery->estimated_delivery_at?->toIso8601String(),
                 'eta_note' => $delivery->eta_note,
+                'live_location_sharing' => (bool) $delivery->live_location_sharing,
                 'rider' => $rider ? [
                     'name' => $rider->name,
                     'phone' => $rider->phone,

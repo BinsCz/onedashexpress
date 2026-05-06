@@ -27,6 +27,9 @@ class Delivery extends Model
         'last_lat',
         'last_lng',
         'last_location_at',
+        'live_location_sharing',
+        'live_location_started_at',
+        'live_location_cancelled_at',
     ];
 
     protected $casts = [
@@ -37,6 +40,9 @@ class Delivery extends Model
         'delivered_at' => 'datetime',
         'estimated_delivery_at' => 'datetime',
         'last_location_at' => 'datetime',
+        'live_location_sharing' => 'boolean',
+        'live_location_started_at' => 'datetime',
+        'live_location_cancelled_at' => 'datetime',
     ];
 
     /* ========================

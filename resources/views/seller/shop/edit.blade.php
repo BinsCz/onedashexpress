@@ -7,7 +7,7 @@
         <x-flash-messages />
 
         <x-ui.card>
-            <form class="space-y-5" method="POST" action="{{ $shop ? route('seller.shop.update') : route('seller.shop.store') }}">
+            <form class="space-y-5" method="POST" action="{{ $shop ? route('seller.shop.update') : route('seller.shop.store') }}" enctype="multipart/form-data">
                 @csrf
                 @if ($shop)
                     @method('PATCH')
@@ -40,6 +40,32 @@
                     <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">Address</label>
                     <input name="address" value="{{ old('address', $shop->address ?? '') }}" class="mt-1 w-full rounded-xl border-gray-200 bg-white text-sm focus:border-market-orange focus:ring-market-orange/20 dark:border-gray-700 dark:bg-gray-900" />
                 </div>
+
+                @if($shop)
+                <div class="border-t border-gray-100 dark:border-gray-800 pt-5">
+                    <div class="text-sm font-bold mb-4">GCash Payment Settings</div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">GCash Number</label>
+                            <input name="gcash_number" value="{{ old('gcash_number', $shop->gcash_number ?? '') }}" placeholder="09XX XXX XXXX" class="mt-1 w-full rounded-xl border-gray-200 bg-white text-sm focus:border-market-orange focus:ring-market-orange/20 dark:border-gray-700 dark:bg-gray-900" />
+                            <x-input-error :messages="$errors->get('gcash_number')" class="mt-2" />
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">GCash QR Code</label>
+                            @if($shop->gcash_qr_path)
+                                <div class="mt-2 mb-3">
+                                    <img src="{{ asset('storage/' . $shop->gcash_qr_path) }}" alt="Current GCash QR" class="w-48 h-48 object-contain border border-gray-200 dark:border-gray-700 rounded-xl">
+                                </div>
+                            @endif
+                            <input type="file" name="gcash_qr" accept="image/*" class="mt-1 w-full rounded-xl border-gray-200 bg-white text-sm focus:border-market-orange focus:ring-market-orange/20 dark:border-gray-700 dark:bg-gray-900" />
+                            <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">Upload your GCash QR code for customers to scan</div>
+                            <x-input-error :messages="$errors->get('gcash_qr')" class="mt-2" />
+                        </div>
+                    </div>
+                </div>
+                @endif
 
                 <button class="w-full rounded-xl bg-market-orange px-4 py-3 text-sm font-bold text-white hover:bg-market-orange/90">
                     {{ $shop ? 'Save changes' : 'Create shop' }}

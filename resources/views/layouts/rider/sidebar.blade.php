@@ -41,22 +41,13 @@
     @include('layouts.rider.sidebar-links')
 
     <div class="mt-auto space-y-2 p-4">
-        <a href="{{ route('profile.edit') }}" class="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 hover:bg-white hover:shadow-sm dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-900">
+        <a href="{{ route('profile.edit') }}" class="flex items-center justify-between rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-bold text-market-red hover:bg-white hover:shadow-md hover:border-orange-300 dark:border-gray-800 dark:bg-gray-950 dark:text-red-400 dark:hover:bg-gray-900 transition-all duration-200">
             <span>Profile</span>
             <svg class="h-4 w-4 text-market-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />
             </svg>
         </a>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="flex w-full items-center justify-between rounded-2xl bg-gray-900 px-4 py-3 text-sm font-bold text-white hover:bg-gray-800">
-                <span>Log out</span>
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-            </button>
-        </form>
-        <a href="{{ route('home') }}" class="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-800 hover:bg-white hover:shadow-sm dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-900">
+        <a href="{{ route('home') }}" class="flex items-center justify-between rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-bold text-market-red hover:bg-white hover:shadow-md hover:border-orange-300 dark:border-gray-800 dark:bg-gray-950 dark:text-red-400 dark:hover:bg-gray-900 transition-all duration-200">
             <span>View marketplace</span>
             <svg class="h-4 w-4 text-market-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />

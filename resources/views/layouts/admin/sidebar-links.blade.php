@@ -28,7 +28,7 @@
     <!-- MANAGEMENT -->
     <div>
 
-        <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+        <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-widest text-market-red/70 dark:text-red-400/70">
             Management
         </div>
 
@@ -85,13 +85,22 @@
                 Categories
             </x-admin.nav-link>
 
+            <x-admin.nav-link :href="route('admin.reviews.index')" :active="request()->routeIs('admin.reviews.*')">
+                <x-slot name="icon">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                </x-slot>
+                Reviews
+            </x-admin.nav-link>
+
         </div>
     </div>
 
     <!-- PROMOTIONS -->
     <div>
 
-        <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+        <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-widest text-market-red/70 dark:text-red-400/70">
             Promotions
         </div>
 

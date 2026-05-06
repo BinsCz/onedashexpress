@@ -17,7 +17,10 @@ class DeliveryLocationUpdated implements ShouldBroadcast
 
     public function broadcastOn()
     {
-        return new PrivateChannel('delivery.' . $this->delivery->id);
+        return [
+            new PrivateChannel('delivery.' . $this->delivery->id),
+            new PrivateChannel('order.' . $this->delivery->order_id),
+        ];
     }
 
     public function broadcastAs()

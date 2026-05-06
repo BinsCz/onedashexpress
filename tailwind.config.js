@@ -14,6 +14,7 @@ export default {
         extend: {
             colors: {
                 'market-orange': '#FF6A00',
+                'market-red': '#DC2626',
             },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],

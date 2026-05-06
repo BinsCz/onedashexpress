@@ -37,6 +37,72 @@
                     @endforeach
                 </div>
             </div>
+
+            {{-- Live Tracking Map Section --}}
+            @if ($order->delivery && in_array((string) $order->delivery->status->value, ['picked_up', 'out_for_delivery']))
+                @php
+                    $isLiveLocationSharing = (bool) $order->delivery->live_location_sharing
+                        && $order->delivery->last_lat !== null
+                        && $order->delivery->last_lng !== null;
+                    $mapLat = (float) ($order->delivery->last_lat ?? ($order->shipping_address['lat'] ?? 14.5995));
+                    $mapLng = (float) ($order->delivery->last_lng ?? ($order->shipping_address['lng'] ?? 120.9842));
+                    $mapDelta = 0.02;
+                    $fallbackMapUrl = 'https://www.openstreetmap.org/export/embed.html?bbox='
+                        . urlencode(($mapLng - $mapDelta).','.($mapLat - $mapDelta).','.($mapLng + $mapDelta).','.($mapLat + $mapDelta))
+                        . '&layer=mapnik&marker=' . urlencode($mapLat.','.$mapLng);
+                @endphp
+                <div id="liveTrackingMapCard" class="{{ $isLiveLocationSharing ? '' : 'hidden' }} mt-6 overflow-hidden rounded-3xl bg-white shadow-sm dark:border dark:border-gray-800 dark:bg-gray-900">
+                    <div class="border-b border-gray-100 p-5 dark:border-gray-800">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <div class="text-sm font-bold">🚚 Live Tracking</div>
+                                <div class="flex items-center gap-1">
+                                    <div class="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span class="text-xs text-green-600 font-medium">Active</span>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-500" id="deliveryLocationUpdated">
+                                @if ($isLiveLocationSharing && $order->delivery->last_location_at)
+                                    Updated {{ $order->delivery->last_location_at->format('M d, H:i') }}
+                                @else
+                                    Waiting for rider to share location...
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div id="livemapContainer" class="relative rounded-2xl bg-gray-200 dark:bg-gray-800 overflow-hidden shadow-sm" style="height: 400px;">
+                            <iframe id="liveMapFallback"
+                                src="{{ $fallbackMapUrl }}"
+                                class="h-full w-full border-0"
+                                loading="lazy"
+                                onload="document.getElementById('mapLoading')?.classList.add('hidden')"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Live delivery map"></iframe>
+                            <div id="mapLoading" class="absolute inset-0 flex items-center justify-center bg-gray-200/95 dark:bg-gray-800/95">
+                                <div class="text-center">
+                                    <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-orange-500 border-r-transparent"></div>
+                                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Loading live map...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <script>
+                            setTimeout(() => document.getElementById('mapLoading')?.classList.add('hidden'), 4000);
+                        </script>
+                        <div class="mt-3 flex items-center justify-between text-sm">
+                            <div class="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Shows only while the rider is sharing live location</span>
+                            </div>
+                            <button onclick="refreshMap()" class="px-3 py-1 bg-market-orange text-white text-xs rounded-lg hover:bg-orange-600 transition-colors">
+                                Refresh Map
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </section>
 
         <aside class="lg:col-span-4">
@@ -109,20 +175,30 @@
                                     </div>
                                 @endif
                             @endif
-                            @if (in_array((string) $delivery->status->value, ['picked_up', 'out_for_delivery']) && $delivery->last_lat && $delivery->last_lng)
+                            @if (in_array((string) $delivery->status->value, ['picked_up', 'out_for_delivery']))
                                 <div class="mt-3 h-px bg-gray-100 dark:bg-gray-800"></div>
-                                <div class="mt-3 flex items-center justify-between gap-2" id="deliveryLocationRow">
-                                    <span class="text-gray-600 dark:text-gray-400">Live location</span>
-                                    <button id="livemapToggle" class="flex items-center gap-1 rounded-full bg-market-orange px-3 py-1.5 text-xs font-bold text-white shadow-lg hover:bg-orange-600 transition-colors">
-                                        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 6.5m10-3v13a1 1 0 01-1 1h-4l-5.447-2.724A1 1 0 017 16.382V5.618a1 1 0 011.447-.894L13 6.5m0 13l5.447 2.724A1 1 0 0121 20.5V7.618a1 1 0 00-1.447-.894L15 7.5" />
-                                        </svg>
-                                        Open Map
-                                    </button>
-                                </div>
-                                <div id="deliveryLocationUpdated" class="mt-1 text-xs text-gray-500 dark:text-gray-400 hidden">Updated {{ $delivery->last_location_at?->format('M d, H:i') }}</div>
-                                <div id="livemapContainer" class="mt-3 h-64 rounded-2xl bg-gray-200 dark:bg-gray-800 hidden overflow-hidden shadow-sm" style="height: 300px;">
-                                    <!-- Leaflet map will be injected here -->
+                                <div class="{{ $delivery->live_location_sharing ? '' : 'hidden' }} mt-3" id="deliveryLocationSection">
+                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                        <span class="text-sm font-bold text-gray-700 dark:text-gray-200">📍 Rider Location</span>
+                                        <div class="flex items-center gap-1">
+                                            <div class="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
+                                            <span class="text-xs text-green-600 font-medium">Live</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-xs text-gray-500 dark:text-gray-400" id="deliveryLocationUpdatedSidebar">
+                                        @if ($delivery->live_location_sharing && $delivery->last_location_at)
+                                            Updated {{ $delivery->last_location_at->format('M d, H:i') }}
+                                        @else
+                                            Rider is not sharing live location.
+                                        @endif
+                                    </div>
+                                    
+                                    <div class="mt-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                        <div class="text-xs text-blue-700 dark:text-blue-300">
+                                            🗺️ View live map in the main area above
+                                        </div>
+                                    </div>
                                 </div>
                             @endif
                         </div>
@@ -171,7 +247,7 @@
                             </div>
                         </div>
 
-                        {{-- Issues and Proofs sections unchanged --}}
+                        {{-- Issues and Proofs sections --}}
                         @php $recentIssues = ($delivery->issues ?? collect())->sortByDesc('id')->take(2); @endphp
                         @if ($recentIssues->count() > 0)
                             <div class="mt-3 rounded-2xl bg-white p-4 text-sm shadow-sm dark:border dark:border-gray-800 dark:bg-gray-950" id="deliveryIssuesCard">
@@ -209,6 +285,28 @@
                     </div>
                 </div>
 
+                {{-- Order Actions --}}
+                @if($order->status->value === 'delivered')
+                    @php
+                        $hasReview = \App\Models\Review::where('user_id', auth()->id())
+                            ->where('shop_id', $order->shop_id)
+                            ->exists();
+                    @endphp
+                    @if(!$hasReview)
+                        <div class="mt-5">
+                            <a href="{{ route('orders.review.create', $order) }}" class="block w-full rounded-full bg-market-orange py-3 text-center font-bold text-white hover:bg-orange-600">
+                                Write a Review
+                            </a>
+                        </div>
+                    @endif
+                @elseif(in_array($order->status->value, ['pending', 'confirmed']))
+                    <div class="mt-5">
+                        <button onclick="showCancelModal()" class="block w-full rounded-full border-2 border-red-500 py-3 text-center font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">
+                            Cancel Order
+                        </button>
+                    </div>
+                @endif
+
                 <div class="mt-5">
                     <div class="text-sm font-black">Ship to</div>
                     <div class="mt-2 rounded-2xl bg-gray-50 p-4 text-sm text-gray-700 dark:bg-gray-950 dark:text-gray-300">
@@ -235,13 +333,11 @@
             </div>
         </aside>
     </div>
-</x-market-layout>
-
-@push('scripts')
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        onerror="document.getElementById('mapLoading')?.classList.add('hidden')"></script>
     <script>
         (() => {
             const root = document.getElementById('deliveryTrackingRoot');
@@ -258,13 +354,15 @@
             let map = null;
             let riderMarker = null;
             let shipMarker = null;
+            let routeLine = null;
             let echoListener = null;
+            let pollTimer = null;
 
             const el = (id) => document.getElementById(id);
-            const setText = (id, text) => el(id)?.textContent = text ?? '';
+            const setText = (id, text) => { const e = el(id); if (e) e.textContent = text ?? ''; };
             const show = (id) => el(id)?.classList.remove('hidden');
             const hide = (id) => el(id)?.classList.add('hidden');
-            const toggleClass = (id, cls) => el(id)?.classList.toggle(cls);
+            const setVisible = (id, visible) => { const e = el(id); if (!e) return; e.classList.toggle('hidden', !visible); };
 
             const humanize = (value) => (value || '').toString().replaceAll('_', ' ');
             const fmt = (iso) => {
@@ -275,64 +373,225 @@
 
             const initMap = () => {
                 const container = el('livemapContainer');
-                if (!container || !initialLat || !initialLng) return;
+                if (!container || map) return;
 
-                map = L.map('livemapContainer').setView([initialLat, initialLng], 13);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '© OpenStreetMap contributors'
-                }).addTo(map);
+                console.log('🗺️ Initializing map...');
 
-                // Rider marker (orange)
-                riderMarker = L.marker([initialLat, initialLng], {
-                    icon: L.divIcon({
-                        className: 'rider-marker',
-                        html: '<div class="w-8 h-8 bg-orange-500 rounded-full shadow-lg border-4 border-white"></div>',
-                        iconSize: [32, 32],
-                        iconAnchor: [16, 16]
-                    })
-                }).addTo(map).bindPopup('Rider location');
+                // Hide loading indicator
+                const loadingEl = el('mapLoading');
+                if (typeof L === 'undefined') {
+                    console.warn('Leaflet did not load; showing fallback map.');
+                    if (loadingEl) loadingEl.style.display = 'none';
+                    return;
+                }
 
-                // Drop-off marker (green)
-                if (shipLat && shipLng) {
-                    shipMarker = L.marker([shipLat, shipLng], {
+                // Use current location or fallback to shipping address
+                let centerLat = initialLat || shipLat || 14.5995;
+                let centerLng = initialLng || shipLng || 120.9842;
+
+                console.log('🎯 Map center:', centerLat, centerLng);
+
+                try {
+                    container.innerHTML = '';
+                    map = L.map('livemapContainer').setView([centerLat, centerLng], 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+
+                    console.log('✅ Map initialized successfully');
+
+                    // Drop-off marker (green) - always show if coordinates exist
+                    if (shipLat && shipLng) {
+                        shipMarker = L.marker([shipLat, shipLng], {
+                            icon: L.divIcon({
+                                className: 'ship-marker',
+                                html: '<div class="w-8 h-8 bg-green-500 rounded-full shadow-lg border-4 border-white flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg></div>',
+                                iconSize: [32, 32],
+                                iconAnchor: [16, 16]
+                            })
+                        }).addTo(map).bindPopup('📍 Your Delivery Address');
+                        console.log('🏠 Delivery address marker added');
+                    }
+
+                    // Rider marker (orange) - only if location exists
+                    if (initialLat && initialLng) {
+                        createRiderMarker(initialLat, initialLng);
+                        console.log('🚚 Initial rider marker added');
+                    }
+
+                    // Fit bounds if both markers exist
+                    fitMapBounds();
+                } catch (error) {
+                    console.error('❌ Map initialization failed:', error);
+                    if (loadingEl) {
+                        loadingEl.innerHTML = '<div class="text-center"><p class="text-red-500">Map failed to load</p><button onclick="initMap()" class="mt-2 px-3 py-1 bg-red-500 text-white rounded">Retry</button></div>';
+                        loadingEl.style.display = 'flex';
+                    }
+                }
+            };
+
+            const createRiderMarker = (lat, lng) => {
+                if (riderMarker) {
+                    riderMarker.setLatLng([lat, lng]);
+                } else {
+                    riderMarker = L.marker([lat, lng], {
                         icon: L.divIcon({
-                            className: 'ship-marker',
-                            html: '<div class="w-8 h-8 bg-green-500 rounded-full shadow-lg border-4 border-white"></div>',
+                            className: 'rider-marker',
+                            html: '<div class="w-8 h-8 bg-orange-500 rounded-full shadow-lg border-4 border-white flex items-center justify-center animate-pulse"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1V8a1 1 0 00-.293-.707L15 4.586A1 1 0 0014.414 4H14v3z"/></svg></div>',
                             iconSize: [32, 32],
                             iconAnchor: [16, 16]
                         })
-                    }).addTo(map).bindPopup('Your delivery address');
+                    }).addTo(map).bindPopup('🚚 Rider Location (Live)');
                 }
+                
+                // Draw route line if both markers exist
+                if (shipMarker && riderMarker) {
+                    drawRouteLine();
+                }
+            };
 
-                // Fit bounds
-                if (shipMarker) {
-                    map.fitBounds(riderMarker.getBounds().extend(shipMarker.getLatLng()), { padding: [20, 20] });
+            const drawRouteLine = () => {
+                if (!riderMarker || !shipMarker) return;
+                
+                // Remove existing route line
+                if (routeLine) {
+                    map.removeLayer(routeLine);
+                }
+                
+                // Draw dashed line between rider and destination
+                routeLine = L.polyline([
+                    riderMarker.getLatLng(),
+                    shipMarker.getLatLng()
+                ], {
+                    color: '#f97316',
+                    weight: 3,
+                    opacity: 0.7,
+                    dashArray: '10, 10'
+                }).addTo(map);
+            };
+
+            const fitMapBounds = () => {
+                if (!map) return;
+                
+                const markers = [riderMarker, shipMarker].filter(Boolean);
+                if (markers.length === 0) return;
+                
+                if (markers.length === 1) {
+                    map.setView(markers[0].getLatLng(), 15);
+                } else {
+                    const bounds = L.latLngBounds(markers.map(m => m.getLatLng()));
+                    map.fitBounds(bounds, { padding: [30, 30] });
                 }
             };
 
             const updateRiderLocation = (lat, lng, at) => {
-                if (!map || !riderMarker) return;
-                riderMarker.setLatLng([lat, lng]);
-                map.panTo([lat, lng], { animate: true });
+                console.log('🚚 Updating rider location:', lat, lng, 'at', at);
+                show('liveTrackingMapCard');
+                show('deliveryLocationSection');
+                
+                // Update location display in sidebar
+                setText('deliveryLocationUpdatedSidebar', `Updated ${fmt(at)}`);
                 setText('deliveryLocationUpdated', `Updated ${fmt(at)}`);
-                show('deliveryLocationUpdated');
+                
+                // Update map if it exists
+                if (map) {
+                    createRiderMarker(lat, lng);
+                    
+                    // Smooth pan to new location
+                    map.panTo([lat, lng], { animate: true, duration: 1 });
+                    
+                    // Show notification for location updates
+                    showLocationNotification('Rider location updated');
+                } else {
+                    console.log('⚠️ Map not initialized, trying to initialize...');
+                    initMap();
+                }
+            };
+            
+            const showLocationNotification = (message) => {
+                // Remove existing notifications
+                document.querySelectorAll('.location-notification').forEach(n => n.remove());
+                
+                // Create new notification
+                const notification = document.createElement('div');
+                notification.className = 'location-notification fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+                notification.innerHTML = `📍 ${message}`;
+                document.body.appendChild(notification);
+                
+                // Animate in
+                setTimeout(() => notification.classList.add('translate-x-0'), 10);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full', 'opacity-0');
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
             };
 
-            const setupEcho = () => {
-                if (typeof Echo === 'undefined') return false;
+            const applyDelivery = (delivery) => {
+                const notAssigned = el('deliveryNotAssigned');
+                if (!delivery) {
+                    if (notAssigned) show('deliveryNotAssigned');
+                    return;
+                }
+                if (notAssigned) hide('deliveryNotAssigned');
 
-                echoListener = Echo.private(`order.${orderId}`)
-                    .listen('.delivery.location-updated', (e) => {
-                        console.log('Live location update:', e);
-                        if (e.last_lat && e.last_lng) {
-                            updateRiderLocation(e.last_lat, e.last_lng, e.last_location_at);
-                        }
-                    });
+                setText('deliveryStatus', humanize(delivery.status));
+                setText('deliveryTrackingNumber', delivery.tracking_number ?? '');
 
-                return true;
+                setVisible('deliveryEtaRow', !!delivery.estimated_delivery_at);
+                if (delivery.estimated_delivery_at) setText('deliveryEta', fmt(delivery.estimated_delivery_at));
+
+                setVisible('deliveryEtaNote', !!delivery.eta_note);
+                if (delivery.eta_note) setText('deliveryEtaNote', `Note: ${delivery.eta_note}`);
+
+                setVisible('deliveryRiderRow', !!delivery.rider?.name);
+                if (delivery.rider?.name) setText('deliveryRiderName', delivery.rider.name);
+
+                const riderBadge = el('deliveryRiderBadge');
+                if (riderBadge && delivery.rider?.stats) {
+                    riderBadge.textContent = delivery.rider.stats.percentage + '% active';
+                    riderBadge.setAttribute('data-percentage', delivery.rider.stats.percentage);
+                }
+
+                if (delivery.rider?.phone && ['out_for_delivery', 'delivered'].includes(delivery.status)) {
+                    show('deliveryRiderCallRow');
+                    el('deliveryRiderCall')?.setAttribute('href', `tel:${delivery.rider.phone}`);
+                } else {
+                    hide('deliveryRiderCallRow');
+                }
+
+                // Handle location display
+                const hasLocation = delivery.location && delivery.location.lat && delivery.location.lng;
+                const isTrackingStatus = ['picked_up', 'out_for_delivery'].includes(delivery.status);
+                const isSharingLocation = Boolean(delivery.live_location_sharing && hasLocation);
+                
+                setVisible('deliveryLocationRow', hasLocation);
+                setVisible('deliveryLocationWaiting', !hasLocation && isTrackingStatus);
+                setVisible('liveTrackingMapCard', isSharingLocation);
+                setVisible('deliveryLocationSection', isSharingLocation);
+                
+                if (isSharingLocation) {
+                    setText('deliveryLocationUpdated', `Updated ${fmt(delivery.location.at)}`);
+                    setText('deliveryLocationUpdatedSidebar', `Updated ${fmt(delivery.location.at)}`);
+                    show('deliveryLocationUpdated');
+                    
+                    // Update rider location on map
+                    updateRiderLocation(delivery.location.lat, delivery.location.lng, delivery.location.at);
+                } else if (isTrackingStatus) {
+                    setText('deliveryLocationUpdated', 'Waiting for rider to share location...');
+                    setText('deliveryLocationUpdatedSidebar', 'Rider is not sharing live location.');
+                }
+
+                setText('timelinePreparing', fmt(delivery.timeline?.preparing_at));
+                setText('timelinePickedUp', fmt(delivery.timeline?.picked_up_at));
+                setText('timelineOutForDelivery', fmt(delivery.timeline?.out_for_delivery_at));
+                setText('timelineDelivered', fmt(delivery.timeline?.delivered_at));
+
+                renderIssues(delivery.issues);
+                renderProofs(delivery.status, delivery.proofs);
             };
 
-            // Existing functions: renderIssues, renderProofs, applyDelivery (unchanged)
             const renderIssues = (issues) => {
                 const card = el('deliveryIssuesCard');
                 const wrap = el('deliveryIssues');
@@ -347,10 +606,10 @@
                 wrap.innerHTML = issues.map((i) => `
                     <div class="rounded-2xl bg-gray-50 p-3 dark:bg-gray-900">
                         <div class="flex items-center justify-between gap-3">
-                            <div class="text-xs font-bold text-gray-700">${humanize(i.type)}</div>
-                            <div class="text-[11px] text-gray-500">${fmt(i.created_at)}</div>
+                            <div class="text-xs font-bold text-gray-700 dark:text-gray-200">${humanize(i.type)}</div>
+                            <div class="text-[11px] text-gray-500 dark:text-gray-400">${fmt(i.created_at)}</div>
                         </div>
-                        <div class="mt-1 text-xs text-gray-600 whitespace-pre-line" data-issue-desc></div>
+                        <div class="mt-1 text-xs text-gray-600 whitespace-pre-line dark:text-gray-300" data-issue-desc></div>
                     </div>
                 `).join('');
 
@@ -376,103 +635,177 @@
                     </a>
                 `).join('');
             };
-            // ... (keep all existing applyDelivery, poll logic)
 
-            const applyDelivery = (delivery) => {
-                // existing applyDelivery code...
-                const notAssigned = el('deliveryNotAssigned');
-                if (!delivery) {
-                    if (notAssigned) show('deliveryNotAssigned');
-                    return;
-                }
-                if (notAssigned) hide('deliveryNotAssigned');
-
-                setText('deliveryStatus', humanize(delivery.status));
-                setText('deliveryTrackingNumber', delivery.tracking_number ?? '');
-
-                toggleClass('deliveryEtaRow', delivery.estimated_delivery_at ? '' : 'hidden');
-                if (delivery.estimated_delivery_at) setText('deliveryEta', fmt(delivery.estimated_delivery_at));
-
-                toggleClass('deliveryEtaNote', !!delivery.eta_note);
-                if (delivery.eta_note) setText('deliveryEtaNote', `Note: ${delivery.eta_note}`);
-
-                toggleClass('deliveryRiderRow', !!delivery.rider?.name);
-                if (delivery.rider?.name) setText('deliveryRiderName', delivery.rider.name);
-
-                const riderBadge = el('deliveryRiderBadge');
-                if (riderBadge && delivery.rider?.stats) {
-                    riderBadge.textContent = delivery.rider.stats.percentage + '% active';
-                    riderBadge.setAttribute('data-percentage', delivery.rider.stats.percentage);
-                }
-
-                if (delivery.rider?.phone && ['out_for_delivery', 'delivered'].includes(delivery.status)) {
-                    show('deliveryRiderCallRow');
-                    el('deliveryRiderCall')?.setAttribute('href', `tel:${delivery.rider.phone}`);
-                } else {
-                    hide('deliveryRiderCallRow');
-                }
-
-                toggleClass('deliveryLocationRow', !!delivery.location);
-                if (delivery.location) {
-                    el('deliveryLocationLink')?.setAttribute('href', delivery.location.map_url);
-                    setText('deliveryLocationUpdated', `Updated ${fmt(delivery.location.at)}`);
-                }
-
-                setText('timelinePreparing', fmt(delivery.timeline?.preparing_at));
-                setText('timelinePickedUp', fmt(delivery.timeline?.picked_up_at));
-                setText('timelineOutForDelivery', fmt(delivery.timeline?.out_for_delivery_at));
-                setText('timelineDelivered', fmt(delivery.timeline?.delivered_at));
-
-                renderIssues(delivery.issues);
-                renderProofs(delivery.status, delivery.proofs);
-            };
-
-            let timer = null;
             const poll = async () => {
                 try {
-                    const res = await fetch(trackingUrl, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    if (!data.ok) return;
-                    applyDelivery(data.delivery);
-                    if (data.delivery_id && initialLat !== data.delivery?.location?.lat) {
-                        updateRiderLocation(data.delivery.location.lat, data.delivery.location.lng, data.delivery.location.at);
+                    console.log('🔄 Polling tracking data from:', trackingUrl);
+                    const res = await fetch(trackingUrl, { 
+                        headers: { 'Accept': 'application/json' }, 
+                        credentials: 'same-origin' 
+                    });
+                    
+                    console.log('📡 Response status:', res.status);
+                    
+                    if (!res.ok) {
+                        console.error('❌ Response not OK:', res.status, res.statusText);
+                        return;
                     }
-                } catch (_) {}
-            };
-
-            const start = () => {
-                poll();
-                timer = setInterval(poll, 15000);
-            };
-
-            const stop = () => {
-                if (timer) {
-                    clearInterval(timer);
-                    timer = null;
+                    
+                    const data = await res.json();
+                    console.log('📦 Received data:', data);
+                    
+                    if (!data.ok) {
+                        console.error('❌ Data not OK:', data);
+                        return;
+                    }
+                    
+                    if (data.delivery && data.delivery.location) {
+                        console.log('📍 Location data found:', data.delivery.location);
+                    } else {
+                        console.log('⏳ No location data yet');
+                    }
+                    
+                    applyDelivery(data.delivery);
+                } catch (error) {
+                    console.error('💥 Polling error:', error);
                 }
             };
 
-            // Map toggle
-            el('livemapToggle')?.addEventListener('click', (e) => {
-                e.preventDefault();
-                toggleClass('livemapContainer', 'hidden');
-                if (!map) initMap();
-            });
+            const startPolling = () => {
+                poll(); // Initial poll
+                pollTimer = setInterval(poll, 10000); // Poll every 10 seconds
+                console.log('🔄 Started live tracking polling');
+            };
 
-            // Echo setup
-            setupEcho();
+            const stopPolling = () => {
+                if (pollTimer) {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+                    console.log('⏹️ Stopped live tracking polling');
+                }
+            };
 
+            // Map toggle functionality
+            const toggleClass = (id, className) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle(className);
+            };
+            
+            const setupMapToggle = () => {
+                const toggle = el('livemapToggle');
+                if (toggle) {
+                    // Remove existing listeners
+                    toggle.replaceWith(toggle.cloneNode(true));
+                    const newToggle = el('livemapToggle');
+                    
+                    newToggle.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        toggleClass('livemapContainer', 'hidden');
+                        const toggleText = el('mapToggleText');
+                        if (toggleText) {
+                            const isHidden = el('livemapContainer')?.classList.contains('hidden');
+                            toggleText.textContent = isHidden ? 'Show Map' : 'Hide Map';
+                        }
+                        if (!map) {
+                            initMap();
+                        } else {
+                            // Refresh map size when shown
+                            setTimeout(() => {
+                                map.invalidateSize();
+                                fitMapBounds();
+                            }, 100);
+                        }
+                    });
+                }
+            };
+            
+            // Initialize
+            console.log('🚀 Initializing live tracking...');
+            console.log('Order ID:', orderId);
+            console.log('Delivery ID:', deliveryId);
+            console.log('Initial rider location:', initialLat, initialLng);
+            console.log('Ship location:', shipLat, shipLng);
+            console.log('Tracking URL:', trackingUrl);
+            
+            // Initialize map immediately if container exists
+            const mapContainer = el('livemapContainer');
+            if (mapContainer) {
+                console.log('🗺️ Map container found, initializing map...');
+                // Small delay to ensure DOM is ready
+                setTimeout(() => {
+                    initMap();
+                }, 100);
+            } else {
+                console.log('⚠️ Map container not found');
+            }
+            
+            // Start polling when page loads
+            startPolling();
+            
+            // Global refresh function
+            window.refreshMap = () => {
+                console.log('🔄 Refreshing map...');
+                if (map) {
+                    map.invalidateSize();
+                    fitMapBounds();
+                    poll(); // Also refresh data
+                } else {
+                    initMap();
+                }
+            };
+            
+            // Handle page visibility changes
             document.addEventListener('visibilitychange', () => {
-                if (document.hidden) stop();
-                else start();
+                if (document.hidden) {
+                    stopPolling();
+                } else {
+                    startPolling();
+                }
             });
-
-            start();
+            
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', () => {
+                stopPolling();
+            });
+            
+            // Test function for manual location updates
+            window.testLocationUpdate = () => {
+                console.log('🧪 Testing location update...');
+                // Simulate a small location change
+                const newLat = initialLat ? initialLat + (Math.random() - 0.5) * 0.001 : 9.601;
+                const newLng = initialLng ? initialLng + (Math.random() - 0.5) * 0.001 : 122.468;
+                updateRiderLocation(newLat, newLng, new Date().toISOString());
+            };
         })();
     </script>
     <style>
         .rider-marker { background: none !important; }
         .ship-marker { background: none !important; }
+        .location-notification {
+            transform: translateX(100%);
+        }
     </style>
-@endpush
+
+    {{-- Cancel Order Modal --}}
+    <script>
+        function showCancelModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50';
+            modal.innerHTML = `
+                <div class="mx-4 w-full max-w-md rounded-3xl bg-white p-6 shadow-xl dark:bg-gray-900">
+                    <h3 class="text-lg font-bold">Cancel Order</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Please tell us why you're cancelling this order:</p>
+                    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-4">
+                        @csrf
+                        <textarea name="reason" required rows="4" class="w-full rounded-2xl border-gray-300 dark:border-gray-700 dark:bg-gray-800" placeholder="Reason for cancellation..."></textarea>
+                        <div class="mt-4 flex gap-3">
+                            <button type="submit" class="flex-1 rounded-full bg-red-500 py-3 font-bold text-white hover:bg-red-600">Confirm Cancel</button>
+                            <button type="button" onclick="this.closest('.fixed').remove()" class="flex-1 rounded-full border border-gray-300 py-3 font-bold hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">Keep Order</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+    </script>
+</x-market-layout>

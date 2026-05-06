@@ -175,7 +175,8 @@ class CheckoutController extends Controller
                 'discount_total' => $discountTotal,
                 'shipping_fee' => $shippingFee,
                 'total' => $total,
-                'payment_method' => $validated['payment_method'] ?? null,
+                'payment_method' => $validated['payment_method'] ?? 'cash',
+                'payment_status' => ($validated['payment_method'] ?? 'cash') === 'gcash' ? 'pending' : 'completed',
                 'notes' => $validated['address']['notes'] ?? null,
                 'shipping_address' => [
                     'name' => $validated['address']['name'],
@@ -222,6 +223,10 @@ class CheckoutController extends Controller
             CartItem::query()->where('user_id', $user->id)->delete();
 
             OrderPlaced::dispatch($order);
+
+            if (($validated['payment_method'] ?? 'cash') === 'gcash') {
+                return redirect()->route('orders.gcash-payment', $order)->with('success', 'Order placed! Please complete GCash payment.');
+            }
 
             return redirect()->route('orders.index')->with('success', 'Order #' . $order->order_number . ' placed successfully!');
         });

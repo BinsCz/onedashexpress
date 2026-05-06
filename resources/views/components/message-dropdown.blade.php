@@ -36,7 +36,7 @@
             <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-800">
                 <div class="text-sm font-bold text-gray-900 dark:text-gray-100">Messages</div>
                 <div class="text-xs text-gray-500 dark:text-gray-400">
-                    {{ $count > 0 ? $count . ' new from riders / sellers' : 'No new messages' }}
+                    {{ $count > 0 ? $count . ' unread' : 'No new messages' }}
                 </div>
             </div>
 

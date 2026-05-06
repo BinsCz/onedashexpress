@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Rider\DeliveryLocationController;
 
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/token', [AuthController::class, 'token']);
@@ -15,6 +16,14 @@ Route::post('/auth/token', [AuthController::class, 'token']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
+
+Route::post('/deliveries/{delivery}/location/share', [DeliveryLocationController::class, 'signedUpdate'])
+    ->middleware('signed')
+    ->name('api.deliveries.location.share');
+
+Route::post('/deliveries/{delivery}/location/share/cancel', [DeliveryLocationController::class, 'signedCancel'])
+    ->middleware('signed')
+    ->name('api.deliveries.location.share.cancel');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());

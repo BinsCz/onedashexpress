@@ -30,6 +30,8 @@ class User extends Authenticatable
         'phone',
         'avatar_path',
         'address',
+        'provider',
+        'provider_id',
     ];
 
     /**
@@ -115,6 +117,11 @@ class User extends Authenticatable
     public function sellerApplication(): HasOne
     {
         return $this->hasOne(SellerApplication::class);
+    }
+
+    public function riderProfile(): HasOne
+    {
+        return $this->hasOne(RiderProfile::class);
     }
 
     /**
